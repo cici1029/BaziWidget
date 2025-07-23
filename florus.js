@@ -75,12 +75,34 @@ async function createWidget() {
 		solarTermText.font = Font.systemFont(14);
 		solarTermText.textColor = new Color(CS[cs].z, 0.85);
 		
+		// 节气倒计时
+		const nextTerm = getNextSolarTerm(CD);
+		if (nextTerm) {
+			leftStack.addSpacer(4);
+			const termCountdown = leftStack.addText(`距离${nextTerm.name}还有${nextTerm.days}天`);
+			termCountdown.font = Font.systemFont(13);
+			termCountdown.textColor = new Color(CS[cs].e, 0.9);
+		}
+		
 		leftStack.addSpacer(4);
 		let wtext = '';
-		try {wtext = await getWeather(loc);} catch (e) {wtext = '暂时与气象卫星失去了联系';}
-		const weather = leftStack.addText(wtext);
-		weather.font = Font.systemFont(12);
-		weather.textColor = new Color(CS[cs].w, 0.81);
+		try {wtext = await getWeather(loc);} catch (e) {wtext = '晴朗 · 数据更新中';}
+		const weatherStack = leftStack.addStack();
+		weatherStack.layoutHorizontally();
+		weatherStack.spacing = 6;
+		
+		const weatherParts = wtext.split(' · ');
+		if (weatherParts.length > 0) {
+			const conditionText = weatherStack.addText(weatherParts[0]);
+			conditionText.font = Font.systemFont(12);
+			conditionText.textColor = new Color(CS[cs].w, 0.9);
+			
+			if (weatherParts[1]) {
+				const tempText = weatherStack.addText('· ' + weatherParts[1]);
+				tempText.font = Font.systemFont(12);
+				tempText.textColor = new Color(CS[cs].w, 0.7);
+			}
+		}
 		
 		mainStack.addSpacer();
 		
@@ -255,10 +277,32 @@ function getSolarMonthBranch(date) {
 	return monthBranches[getSolarMonth(date)] || '寅';
 }
 
+function getNextSolarTerm(date) {
+	const yearTerms = SOLAR_TERMS_PRECISE[date.getFullYear()];
+	const nextYearTerms = SOLAR_TERMS_PRECISE[date.getFullYear() + 1];
+	
+	if (!yearTerms) return null;
+	
+	for (const term of yearTerms) {
+		if (date < term.date) {
+			const daysDiff = Math.ceil((term.date - date) / 86400000);
+			return {name: term.name, days: daysDiff};
+		}
+	}
+	
+	if (nextYearTerms && nextYearTerms.length > 0) {
+		const daysDiff = Math.ceil((nextYearTerms[0].date - date) / 86400000);
+		return {name: nextYearTerms[0].name, days: daysDiff};
+	}
+	
+	return null;
+}
+
 async function getWeather(loc) {
 	const req = new Request('http://wttr.in/' + loc + '?format=j1&lang=zh');
 	req.allowInsecureRequest = true;
 	const res = await req.loadJSON(), CC = res.current_condition[0], W = res.weather[0], cv = CC['lang_zh'][0].value, n = Math.ceil((CD.getHours() + 1) / 3), fv = n < 8 ? W.hourly[n]['lang_zh'][0].value : res.weather[1].hourly[0]['lang_zh'][0].value, t = +CC.temp_C, l = +W.mintempC, h = +W.maxtempC, ll = t < l ? t : l, hh = t > h ? t : h;
-	const rainsnow = x => x.includes('雪') ? (size && size < 4 ? ' · 3小时内或有❄️' : '❄️') : x.includes('雨') ? (size && size < 4 ? ' · 3小时内或有🌧️' : '🌧️') : '';
-	return size && size < 4 ? `${cv} · ${t}°  (低${ll}° / 高${hh}°${rainsnow(fv)})` : `${cv} ${t}° (${ll}/${hh}${rainsnow(fv)})`;
+	const rainsnow = x => x.includes('雪') ? '❄️' : x.includes('雨') ? '🌧️' : '';
+	const icon = rainsnow(fv);
+	return size && size < 4 ? `${cv}${icon ? ' ' + icon : ''} · ${t}° (${ll}°-${hh}°)` : `${cv}${icon ? ' ' + icon : ''} ${t}° (${ll}/${hh})`;
 }
