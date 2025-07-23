@@ -1,216 +1,223 @@
-;// florus.js v7.1 by Tingyu
+// 设置区
+const loc = 'Shenzhen', cs = 2, BZ = 1;
 
-// 设置区开始
-const loc = 'Shanghai', // 指定位置名称，用于显示天气，如'Chengdu'或'Hangzhou'或'Paris'，空格使用+号，如'Los+Angeles'
-EM = 0, // 提醒事项模式 => 0:自编提醒事项 1:从日历中读取事项（需授权）
-Events = [
-	// 自编提醒事项，可按样例格式添加任意多条，无需按时间顺序，将会自动排序，并根据不同尺寸，显示未来最近几项
-	['劳动节', '2025-05-01'],
-	['日全食', '2025-09-08'],
-	['国庆', '2025-10-01'],
-],
-FF = 0, // 基金功能开关 => 0:关闭（正常显示提醒事项） 1:基金模式 2:股票模式（中小尺寸、锁屏矩形尺寸在交易时段内用基金估值/股票行情替代提醒事项，大尺寸同时显示提醒事项和基金估值/股票行情）
-Fcodes = '300750, 002594, z000001', // 请设置基金或股票代码（指数请在代码前加z），用英文半角逗号隔开
-cs = 2; // 配色方案 => 0:黑色调 1:白色调 2:自动切换色调
-// 设置区结束
+// 八字常量
+const HEAVENLY_STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+const EARTHLY_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 
-const CD = new Date(), tz = CD.getTimezoneOffset(), wd = CD.getDay(), dm = CD.getHours() * 100 + CD.getMinutes(), ly = CD.getFullYear() % 4 ? 0 : 1, D = getD(), ST = getST(), tt = wd > 0 && wd < 6 && (dm > 910 && dm < 1135 || dm > 1255 && dm < 1505), size = getSize(), CS = [{b: '#1d1d1d', d: '#fff', w: '#fff59d', e: '#b3e5fc', f: ['#b3e5fc', '#ffccbc', '#c8e6c9'], m: '#fff'}, {b: '#f9f9f9', d: '#1d1d1d', w: '#353535', e: '#4778a9', f: ['#4778a9', '#ff5722', '#4caf50'], m: '#424242'}];
+// 2025-2030年24节气精确时间表
+const SOLAR_TERMS_PRECISE = {
+	2025: [{name: '小寒', date: new Date(2025, 0, 5, 16, 22, 30)}, {name: '大寒', date: new Date(2025, 0, 20, 3, 30, 24)}, {name: '立春', date: new Date(2025, 1, 3, 22, 10, 13)}, {name: '雨水', date: new Date(2025, 1, 18, 18, 6, 18)}, {name: '惊蛰', date: new Date(2025, 2, 5, 16, 7, 2)}, {name: '春分', date: new Date(2025, 2, 20, 17, 1, 14)}, {name: '清明', date: new Date(2025, 3, 4, 20, 48, 21)}, {name: '谷雨', date: new Date(2025, 3, 20, 3, 55, 45)}, {name: '立夏', date: new Date(2025, 4, 5, 13, 56, 57)}, {name: '小满', date: new Date(2025, 4, 21, 2, 54, 23)}, {name: '芒种', date: new Date(2025, 5, 5, 17, 56, 16)}, {name: '夏至', date: new Date(2025, 5, 21, 10, 42, 0)}, {name: '小暑', date: new Date(2025, 6, 7, 4, 4, 43)}, {name: '大暑', date: new Date(2025, 6, 22, 21, 29, 11)}, {name: '立秋', date: new Date(2025, 7, 7, 13, 51, 12)}, {name: '处暑', date: new Date(2025, 7, 23, 3, 34, 1)}, {name: '白露', date: new Date(2025, 8, 7, 16, 51, 30)}, {name: '秋分', date: new Date(2025, 8, 23, 2, 19, 36)}, {name: '寒露', date: new Date(2025, 9, 8, 8, 40, 17)}, {name: '霜降', date: new Date(2025, 9, 23, 11, 51, 21)}, {name: '立冬', date: new Date(2025, 10, 7, 12, 35, 23)}, {name: '小雪', date: new Date(2025, 10, 22, 10, 56, 12)}, {name: '大雪', date: new Date(2025, 11, 6, 23, 53, 8)}, {name: '冬至', date: new Date(2025, 11, 21, 23, 2, 48)}],
+	2026: [{name: '小寒', date: new Date(2026, 0, 5, 22, 9, 17)}, {name: '大寒', date: new Date(2026, 0, 20, 9, 17, 12)}, {name: '立春', date: new Date(2026, 1, 4, 4, 1, 51)}, {name: '雨水', date: new Date(2026, 1, 18, 23, 51, 39)}, {name: '惊蛰', date: new Date(2026, 2, 5, 21, 58, 43)}, {name: '春分', date: new Date(2026, 2, 20, 22, 45, 42)}, {name: '清明', date: new Date(2026, 3, 5, 2, 39, 43)}, {name: '谷雨', date: new Date(2026, 3, 20, 9, 38, 51)}, {name: '立夏', date: new Date(2026, 4, 5, 19, 48, 27)}, {name: '小满', date: new Date(2026, 4, 21, 8, 36, 28)}, {name: '芒种', date: new Date(2026, 5, 5, 23, 48, 4)}, {name: '夏至', date: new Date(2026, 5, 21, 16, 24, 12)}, {name: '小暑', date: new Date(2026, 6, 7, 9, 56, 40)}, {name: '大暑', date: new Date(2026, 6, 23, 3, 12, 48)}, {name: '立秋', date: new Date(2026, 7, 7, 19, 35, 14)}, {name: '处暑', date: new Date(2026, 7, 23, 9, 25, 32)}, {name: '白露', date: new Date(2026, 8, 7, 22, 40, 15)}, {name: '秋分', date: new Date(2026, 8, 23, 7, 57, 42)}, {name: '寒露', date: new Date(2026, 9, 8, 14, 26, 35)}, {name: '霜降', date: new Date(2026, 9, 23, 17, 34, 21)}, {name: '立冬', date: new Date(2026, 10, 7, 18, 14, 34)}, {name: '小雪', date: new Date(2026, 10, 22, 16, 38, 21)}, {name: '大雪', date: new Date(2026, 11, 7, 5, 42, 15)}, {name: '冬至', date: new Date(2026, 11, 22, 4, 49, 55)}],
+	2027: [{name: '小寒', date: new Date(2027, 0, 5, 3, 55, 18)}, {name: '大寒', date: new Date(2027, 0, 20, 15, 3, 15)}, {name: '立春', date: new Date(2027, 1, 4, 9, 46, 0)}, {name: '雨水', date: new Date(2027, 1, 19, 5, 33, 10)}, {name: '惊蛰', date: new Date(2027, 2, 6, 3, 39, 14)}, {name: '春分', date: new Date(2027, 2, 21, 4, 24, 24)}, {name: '清明', date: new Date(2027, 3, 5, 8, 17, 12)}, {name: '谷雨', date: new Date(2027, 3, 20, 15, 17, 20)}, {name: '立夏', date: new Date(2027, 4, 6, 1, 24, 53)}, {name: '小满', date: new Date(2027, 4, 21, 14, 17, 55)}, {name: '芒种', date: new Date(2027, 5, 6, 5, 25, 29)}, {name: '夏至', date: new Date(2027, 5, 21, 22, 10, 30)}, {name: '小暑', date: new Date(2027, 6, 7, 15, 36, 44)}, {name: '大暑', date: new Date(2027, 6, 23, 9, 4, 20)}, {name: '立秋', date: new Date(2027, 7, 8, 1, 20, 32)}, {name: '处暑', date: new Date(2027, 7, 23, 15, 14, 45)}, {name: '白露', date: new Date(2027, 8, 8, 4, 30, 18)}, {name: '秋分', date: new Date(2027, 8, 23, 13, 48, 21)}, {name: '寒露', date: new Date(2027, 9, 8, 20, 15, 42)}, {name: '霜降', date: new Date(2027, 9, 23, 23, 20, 15)}, {name: '立冬', date: new Date(2027, 10, 7, 23, 58, 12)}, {name: '小雪', date: new Date(2027, 10, 22, 22, 23, 36)}, {name: '大雪', date: new Date(2027, 11, 7, 11, 31, 45)}, {name: '冬至', date: new Date(2027, 11, 22, 10, 41, 32)}],
+	2028: [{name: '小寒', date: new Date(2028, 0, 5, 9, 41, 45)}, {name: '大寒', date: new Date(2028, 0, 20, 20, 51, 22)}, {name: '立春', date: new Date(2028, 1, 4, 15, 30, 53)}, {name: '雨水', date: new Date(2028, 1, 19, 11, 25, 42)}, {name: '惊蛰', date: new Date(2028, 2, 5, 9, 31, 18)}, {name: '春分', date: new Date(2028, 2, 20, 10, 17, 15)}, {name: '清明', date: new Date(2028, 3, 4, 14, 2, 25)}, {name: '谷雨', date: new Date(2028, 3, 19, 21, 0, 12)}, {name: '立夏', date: new Date(2028, 4, 5, 7, 9, 51)}, {name: '小满', date: new Date(2028, 4, 20, 20, 0, 18)}, {name: '芒种', date: new Date(2028, 5, 5, 11, 10, 45)}, {name: '夏至', date: new Date(2028, 5, 21, 4, 2, 12)}, {name: '小暑', date: new Date(2028, 6, 6, 21, 29, 57)}, {name: '大暑', date: new Date(2028, 6, 22, 14, 53, 38)}, {name: '立秋', date: new Date(2028, 7, 7, 7, 13, 21)}, {name: '处暑', date: new Date(2028, 7, 22, 21, 8, 15)}, {name: '白露', date: new Date(2028, 8, 7, 10, 25, 42)}, {name: '秋分', date: new Date(2028, 8, 22, 19, 44, 35)}, {name: '寒露', date: new Date(2028, 9, 8, 2, 11, 18)}, {name: '霜降', date: new Date(2028, 9, 23, 5, 14, 22)}, {name: '立冬', date: new Date(2028, 10, 7, 5, 48, 15)}, {name: '小雪', date: new Date(2028, 10, 22, 4, 18, 42)}, {name: '大雪', date: new Date(2028, 11, 6, 17, 26, 35)}, {name: '冬至', date: new Date(2028, 11, 21, 16, 19, 25)}],
+	2029: [{name: '小寒', date: new Date(2029, 0, 5, 15, 31, 22)}, {name: '大寒', date: new Date(2029, 0, 20, 2, 42, 18)}, {name: '立春', date: new Date(2029, 1, 3, 21, 20, 25)}, {name: '雨水', date: new Date(2029, 1, 18, 17, 7, 34)}, {name: '惊蛰', date: new Date(2029, 2, 5, 15, 17, 42)}, {name: '春分', date: new Date(2029, 2, 20, 16, 1, 25)}, {name: '清明', date: new Date(2029, 3, 4, 19, 46, 18)}, {name: '谷雨', date: new Date(2029, 3, 20, 2, 44, 32)}, {name: '立夏', date: new Date(2029, 4, 5, 12, 57, 15)}, {name: '小满', date: new Date(2029, 4, 21, 1, 46, 22)}, {name: '芒种', date: new Date(2029, 5, 5, 16, 59, 18)}, {name: '夏至', date: new Date(2029, 5, 21, 9, 47, 35)}, {name: '小暑', date: new Date(2029, 6, 7, 3, 22, 1)}, {name: '大暑', date: new Date(2029, 6, 22, 20, 41, 43)}, {name: '立秋', date: new Date(2029, 7, 7, 13, 1, 15)}, {name: '处暑', date: new Date(2029, 7, 23, 2, 59, 22)}, {name: '白露', date: new Date(2029, 8, 7, 16, 17, 18)}, {name: '秋分', date: new Date(2029, 8, 23, 1, 37, 45)}, {name: '寒露', date: new Date(2029, 9, 8, 8, 3, 22)}, {name: '霜降', date: new Date(2029, 9, 23, 11, 5, 15)}, {name: '立冬', date: new Date(2029, 10, 7, 11, 36, 42)}, {name: '小雪', date: new Date(2029, 10, 22, 10, 11, 18)}, {name: '大雪', date: new Date(2029, 11, 6, 23, 17, 25)}, {name: '冬至', date: new Date(2029, 11, 21, 22, 13, 45)}],
+	2030: [{name: '小寒', date: new Date(2030, 0, 5, 21, 18, 35)}, {name: '大寒', date: new Date(2030, 0, 20, 8, 31, 22)}, {name: '立春', date: new Date(2030, 1, 4, 3, 8, 4)}, {name: '雨水', date: new Date(2030, 1, 18, 22, 59, 34)}, {name: '惊蛰', date: new Date(2030, 2, 5, 21, 7, 15)}, {name: '春分', date: new Date(2030, 2, 20, 21, 52, 18)}, {name: '清明', date: new Date(2030, 3, 5, 1, 33, 42)}, {name: '谷雨', date: new Date(2030, 3, 20, 8, 32, 15)}, {name: '立夏', date: new Date(2030, 4, 5, 18, 47, 22)}, {name: '小满', date: new Date(2030, 4, 21, 7, 35, 18)}, {name: '芒种', date: new Date(2030, 5, 5, 22, 50, 32)}, {name: '夏至', date: new Date(2030, 5, 21, 15, 31, 15)}, {name: '小暑', date: new Date(2030, 6, 7, 8, 55, 5)}, {name: '大暑', date: new Date(2030, 6, 23, 2, 24, 29)}, {name: '立秋', date: new Date(2030, 7, 7, 18, 45, 22)}, {name: '处暑', date: new Date(2030, 7, 23, 8, 46, 18)}, {name: '白露', date: new Date(2030, 8, 7, 22, 5, 15)}, {name: '秋分', date: new Date(2030, 8, 23, 7, 27, 22)}, {name: '寒露', date: new Date(2030, 9, 8, 13, 52, 35)}, {name: '霜降', date: new Date(2030, 9, 23, 16, 58, 18)}, {name: '立冬', date: new Date(2030, 10, 7, 17, 22, 15)}, {name: '小雪', date: new Date(2030, 10, 22, 15, 58, 42)}, {name: '大雪', date: new Date(2030, 11, 7, 5, 6, 22)}, {name: '冬至', date: new Date(2030, 11, 22, 4, 9, 13)}]
+};
+
+// 五行配置
+const WUXING_COLORS = {'木': '#4CAF50', '火': '#F44336', '土': '#8D6E63', '金': '#FFC107', '水': '#2196F3'};
+const STEM_WUXING = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'];
+const BRANCH_WUXING = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水'];
+
+// 初始化
+const CD = new Date(), wd = CD.getDay(), dm = CD.getHours() * 100 + CD.getMinutes(), ly = CD.getFullYear() % 4 ? 0 : 1, D = getD(), ST = getST(), size = getSize(), CS = [{b: '#1d1d1d', d: '#fff', w: '#fff59d', e: '#b3e5fc', f: ['#b3e5fc', '#ffccbc', '#c8e6c9'], m: '#fff', z: '#ffd54f'}, {b: '#f9f9f9', d: '#1d1d1d', w: '#353535', e: '#4778a9', f: ['#4778a9', '#ff5722', '#4caf50'], m: '#424242', z: '#ff6f00'}];
 CS.push(dm > ST[0] - 1 && dm < ST[1] ? CS[1] : CS[0]);
-const jessie = await createWidget();
-Script.setWidget(jessie);
+
+const widget = await createWidget();
+Script.setWidget(widget);
 Script.complete();
-// Functions
-function getD () {const a = new Date(Date.UTC(CD.getFullYear(), CD.getMonth(), CD.getDate())), b = new Date(Date.UTC(CD.getFullYear(), 0, 0)); return (a - b) / 86400000;}
-function getST () {
-	const a = 20 / 31, b = 2 / 3, c = 60 / 89;
-	if (D > 355 + ly) {return [500 + (D - 356) * c | 0, 1859 - (D - 356) * c | 0];}
-	else if (D > 265 + ly) {return [559 - (D - 266) * b | 0, 1800 + (D - 266) * b | 0];}
-	else if (D > 172 + ly) {return [659 - (D - 173) * a | 0, 1700 + (D - 173) * a | 0];}
-	else if (D > 79 + ly) {return [600 + (D - 80) * a | 0, 1759 - (D - 80) * a | 0];}
-	else {return [559 - (79 - D) * c | 0, 1800 + (79 - D) * c | 0];}
-}
-function getSize () {return ({small: 0, medium: 1, large: 2, extraLarge: 3, accessoryRectangular: 4, accessoryInline: 5, accessoryCircular: 6})[config.widgetFamily] ?? 5;}
+
+// 核心函数
+function getD() {const a = new Date(Date.UTC(CD.getFullYear(), CD.getMonth(), CD.getDate())), b = new Date(Date.UTC(CD.getFullYear(), 0, 0)); return (a - b) / 86400000;}
+function getST() {const a = 20 / 31, b = 2 / 3, c = 60 / 89; if (D > 355 + ly) return [500 + (D - 356) * c | 0, 1859 - (D - 356) * c | 0]; else if (D > 265 + ly) return [559 - (D - 266) * b | 0, 1800 + (D - 266) * b | 0]; else if (D > 172 + ly) return [659 - (D - 173) * a | 0, 1700 + (D - 173) * a | 0]; else if (D > 79 + ly) return [600 + (D - 80) * a | 0, 1759 - (D - 80) * a | 0]; else return [559 - (79 - D) * c | 0, 1800 + (79 - D) * c | 0];}
+function getSize() {return ({small: 0, medium: 1, large: 2, extraLarge: 3, accessoryRectangular: 4, accessoryInline: 5, accessoryCircular: 6})[config.widgetFamily] ?? 5;}
+
 async function createWidget() {
 	const w = new ListWidget();
 	w.backgroundColor = new Color(CS[cs].b, 0.95);
-	// Date
-	const Dates = getDates(), datext = !size ? `${Dates[0]} · ${Dates[1]}` : size < 4 ? `${Dates[0]} · ${Dates[1]} · ${Dates[2]} · 全年${Dates[3]}%` : size < 5 ? `${Dates[2]} 全年${Dates[3]}%` : size < 6 ? `${Dates[2]} ${Dates[3]}%` : Dates[2], date = w.addText(datext);
-	if (size < 5) {
-		date.font = Font.boldSystemFont(14);
-		if (size < 4) {date.textColor = new Color(CS[cs].d);}
-	} else if (size == 6) {
-		date.centerAlignText(); 
-		date.font = Font.systemFont(10);
-		w.addSpacer(4);
-		const date2 = w.addText(Dates[3] + '%'); 
-		date2.centerAlignText(); 
-		date2.font = Font.systemFont(9);
-		w.addAccessoryWidgetBackground = true;
-	}
-	// Weather
-	if (size < 5) {
-		w.addSpacer(6);
+	
+	if (BZ && size > 0 && size < 4) {
+		const mainStack = w.addStack(), dates = getDates(), solarTerm = getCurrentSolarTerm(CD);
+		mainStack.layoutHorizontally();
+		mainStack.spacing = 12;
+		
+		// 左侧信息
+		const leftStack = mainStack.addStack();
+		leftStack.layoutVertically();
+		leftStack.spacing = 6;
+		
+		const dateStack = leftStack.addStack();
+		dateStack.layoutHorizontally();
+		dateStack.spacing = 8;
+		
+		const lunarText = dateStack.addText(dates[2]);
+		lunarText.font = Font.boldSystemFont(16);
+		lunarText.textColor = new Color(CS[cs].d);
+		
+		const solarTermText = dateStack.addText(solarTerm);
+		solarTermText.font = Font.systemFont(14);
+		solarTermText.textColor = new Color(CS[cs].z, 0.85);
+		
+		leftStack.addSpacer(4);
 		let wtext = '';
 		try {wtext = await getWeather(loc);} catch (e) {wtext = '暂时与气象卫星失去了联系';}
-		const weather = w.addText(wtext);
+		const weather = leftStack.addText(wtext);
 		weather.font = Font.systemFont(12);
-		if (size < 4) {weather.textColor = new Color(CS[cs].w, 0.81);}
-	}
-	// Events
-	if (size < 5 && (FF == 0 || size > 1 && size < 4 || !tt)) {
-		w.addSpacer(6);
-		const se = w.addStack(), Ev = EM ? await procCal() : procEvents(Events), l = Ev.length;
-		let i = 0;
-		while (i < l) {
-			const stack = se.addStack();
-			format(stack, l);
-			for (let j = 0, m = [4, 3, 6, 6, 1][size]; j < m; j++) {
-				if (Ev[i]) {
-					const event = stack.addText(Ev[i]);
-					event.font = Font.systemFont(11);
-					if (size < 4) {event.textColor = new Color(CS[cs].e, 0.72);}
-					i++;
-				} else {break;}
-			}
+		weather.textColor = new Color(CS[cs].w, 0.81);
+		
+		mainStack.addSpacer();
+		
+		// 右侧八字
+		if (dates[4]) {
+			const baziStack = mainStack.addStack();
+			baziStack.layoutHorizontally();
+			baziStack.spacing = 10;
+			
+			['year', 'month', 'day', 'hour'].forEach((pillar, i) => {
+				const pillarStack = baziStack.addStack();
+				pillarStack.layoutVertically();
+				pillarStack.spacing = 3;
+				
+				const p = dates[4].pillars[pillar];
+				
+				const stemText = pillarStack.addText(p.stem);
+				stemText.font = Font.boldSystemFont(20);
+				stemText.textColor = new Color(p.stemColor);
+				stemText.centerAlignText();
+				
+				const branchText = pillarStack.addText(p.branch);
+				branchText.font = Font.boldSystemFont(20);
+				branchText.textColor = new Color(p.branchColor);
+				branchText.centerAlignText();
+				
+				const labelStack = pillarStack.addStack();
+				labelStack.layoutHorizontally();
+				labelStack.addSpacer(5);
+				const labelText = labelStack.addText(['年', '月', '日', '时'][i]);
+				labelText.font = Font.systemFont(10);
+				labelText.textColor = new Color(CS[cs].m, 0.6);
+			});
+		}
+	} else {
+		// 其他尺寸回退布局
+		const dates = getDates(), solarTerm = getCurrentSolarTerm(CD);
+		let datext = BZ && dates[4] ? (!size ? `${dates[2]} · ${solarTerm}` : size < 5 ? `${dates[2]} · ${solarTerm}` : size == 6 ? `${dates[2]} ${solarTerm}` : dates[2]) : (!size ? `${dates[0]} · ${dates[1]}` : size < 4 ? `${dates[0]} · ${dates[1]} · ${dates[2]} · 全年${dates[3]}%` : size < 5 ? `${dates[2]} 全年${dates[3]}%` : size < 6 ? `${dates[2]} ${dates[3]}%` : dates[2]);
+		
+		const date = w.addText(datext);
+		if (size < 5) {
+			date.font = Font.boldSystemFont(14);
+			if (size < 4) date.textColor = new Color(CS[cs].d);
+		} else if (size == 6) {
+			date.centerAlignText();
+			date.font = Font.systemFont(10);
+			w.addSpacer(4);
+			const date2 = w.addText(dates[3] + '%');
+			date2.centerAlignText();
+			date2.font = Font.systemFont(9);
+			w.addAccessoryWidgetBackground = true;
+		}
+		
+		if (!BZ && size < 5) {
+			w.addSpacer(6);
+			let wtext = '';
+			try {wtext = await getWeather(loc);} catch (e) {wtext = '暂时与气象卫星失去了联系';}
+			const weather = w.addText(wtext);
+			weather.font = Font.systemFont(12);
+			if (size < 4) weather.textColor = new Color(CS[cs].w, 0.81);
 		}
 	}
-	// Funds
-	if (FF == 1 && size < 5 && (tt || size > 1 && size < 4)) {
-		w.addSpacer(6);
-		const sf = w.addStack(), Fu = await getFunds(Fcodes), l = Fu.length;
-		let i = 0;
-		while (i < l) {
-			const stack = sf.addStack();
-			format(stack, l);
-			for (let j = 0, m = [4, 3, 6, 6, 1][size]; j < m; j++) {
-				if (Fu[i]) {
-					const fund = stack.addText(Fu[i][0]);
-					fund.font = Font.systemFont(11);
-					if (size < 4) {fund.textColor = new Color(CS[cs].f[Fu[i][1]], 0.72);}
-					i++;
-				} else {break;}
-			}
-		}
-	}
-	// Stock
-	else if (FF == 2 && size < 5 && (tt || size > 1 && size < 4)) {
-		w.addSpacer(6);
-		const ss = w.addStack(), St = await getStocks(Fcodes), l = St.length;
-		let i = 0;
-		while (i < l) {
-			const stack = ss.addStack();
-			format(stack, l);
-			for (let j = 0, m = [4, 3, 6, 6, 1][size]; j < m; j++) {
-				if (St[i]) {
-					const stock = stack.addText(St[i][0]);
-					stock.font = Font.systemFont(11);
-					if (size < 4) {stock.textColor = new Color(CS[cs].f[St[i][1]], 0.72);}
-					i++;
-				} else {break;}
-			}
-		}
-	}
-	// Motto
-	if (size && size < 4) {
-		w.addSpacer(6);
-		let y = '';
-		try {y = await getMotto();} catch (e) {y = '“此时无声胜有声。” -- 在那个没有互联网的远古时代';}
-		const motto = w.addText(y);
-		motto.font = Font.systemFont(10);
-		motto.textColor = new Color(CS[cs].m, 0.72);
-	}
-	// return widget
 	return w;
 }
-function getDates () {
+
+function getDates() {
 	const DF = new DateFormatter();
 	DF.dateFormat = 'M月d日';
-	return [DF.string(CD), `周${['日', '一', '二', '三', '四', '五', '六'][wd]}`, lunar(D), D / (365 + ly) * 100 | 0];
+	const bazi = BZ ? getBaZi() : null;
+	return [DF.string(CD), `周${['日', '一', '二', '三', '四', '五', '六'][wd]}`, lunar(D), D / (365 + ly) * 100 | 0, bazi];
 }
-function lunar (D) {
-	// 农历已支持到2026年底，2027年之前我再更新一下
-	const y = CD.getFullYear(), L = {'2025': [-1, 28, 58, 87, 117, 146, 175, 205, 234, 264, 293, 323, 353], '2026': [-12, 18, 47, 77, 106, 136, 165, 194, 224, 253, 282, 312, 342]}, Lx = {'2025': ['腊', '正', '二', '三', '四', '五', '六', '闰六', '七', '八', '九', '十', '冬'], '2026': ['冬', '腊', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬'],};
+
+function lunar(D) {
+	const y = CD.getFullYear(), L = {'2025': [-1, 28, 58, 87, 117, 146, 175, 205, 234, 264, 293, 323, 353], '2026': [-12, 18, 47, 77, 106, 136, 165, 194, 224, 253, 282, 312, 342]}, Lx = {'2025': ['腊', '正', '二', '三', '四', '五', '六', '闰六', '七', '八', '九', '十', '冬'], '2026': ['冬', '腊', '正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬']};
 	let i = L[y].length - 1;
-	while (D < L[y][i] + 1) {i--;}
+	while (D < L[y][i] + 1) i--;
 	return Lx[y][i] + '月' + zh(D - L[y][i]);
 }
-function zh (x) {
+
+function zh(x) {
 	const Z = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 	return x < 11 ? '初' + Z[x] : x < 20 ? '十' + Z[x - 10] : x == 20 ? '二十' : x < 30 ? '廿' + Z[x - 20] : '三十';
 }
-async function getWeather (loc) {
+
+function getBaZi() {
+	const hour = CD.getHours(), solarYear = getSolarYear(CD), solarMonth = getSolarMonth(CD);
+	
+	// 年柱
+	const yearStemIndex = (solarYear + 6) % 10, yearBranchIndex = (solarYear + 8) % 12;
+	const yearStem = HEAVENLY_STEMS[yearStemIndex], yearBranch = EARTHLY_BRANCHES[yearBranchIndex];
+	
+	// 月柱 - 五虎遁
+	const monthStartStems = [2, 4, 6, 8, 0], yearStemGroup = yearStemIndex === 0 || yearStemIndex === 5 ? 0 : yearStemIndex === 1 || yearStemIndex === 6 ? 1 : yearStemIndex === 2 || yearStemIndex === 7 ? 2 : yearStemIndex === 3 || yearStemIndex === 8 ? 3 : 4;
+	const monthStemIndex = (monthStartStems[yearStemGroup] + solarMonth - 1) % 10, monthBranch = getSolarMonthBranch(CD), monthStem = HEAVENLY_STEMS[monthStemIndex];
+	
+	// 日柱
+	const daysDiff = Math.floor((CD - new Date(1984, 0, 1)) / 86400000), cyclePosition = ((daysDiff + 30) % 60 + 60) % 60;
+	const dayStemIndex = cyclePosition % 10, dayBranchIndex = cyclePosition % 12;
+	const dayStem = HEAVENLY_STEMS[dayStemIndex], dayBranch = EARTHLY_BRANCHES[dayBranchIndex];
+	
+	// 时柱 - 五鼠遁
+	const hourBranchIndex = hour === 23 ? 0 : Math.floor((hour + 1) / 2), wuShuDunStart = {'甲': 0, '己': 0, '乙': 2, '庚': 2, '丙': 4, '辛': 4, '丁': 6, '壬': 6, '戊': 8, '癸': 8};
+	const hourStemIndex = (wuShuDunStart[dayStem] + hourBranchIndex) % 10, hourStem = HEAVENLY_STEMS[hourStemIndex], hourBranch = EARTHLY_BRANCHES[hourBranchIndex];
+	
+	return {
+		full: `${yearStem}${yearBranch} ${monthStem}${monthBranch} ${dayStem}${dayBranch} ${hourStem}${hourBranch}`,
+		pillars: {
+			year: {stem: yearStem, branch: yearBranch, stemColor: WUXING_COLORS[STEM_WUXING[yearStemIndex]], branchColor: WUXING_COLORS[BRANCH_WUXING[yearBranchIndex]]},
+			month: {stem: monthStem, branch: monthBranch, stemColor: WUXING_COLORS[STEM_WUXING[monthStemIndex]], branchColor: WUXING_COLORS[BRANCH_WUXING[EARTHLY_BRANCHES.indexOf(monthBranch)]]},
+			day: {stem: dayStem, branch: dayBranch, stemColor: WUXING_COLORS[STEM_WUXING[dayStemIndex]], branchColor: WUXING_COLORS[BRANCH_WUXING[dayBranchIndex]]},
+			hour: {stem: hourStem, branch: hourBranch, stemColor: WUXING_COLORS[STEM_WUXING[hourStemIndex]], branchColor: WUXING_COLORS[BRANCH_WUXING[hourBranchIndex]]}
+		}
+	};
+}
+
+function getCurrentSolarTerm(date) {
+	const yearTerms = SOLAR_TERMS_PRECISE[date.getFullYear()];
+	if (!yearTerms) return `请更新${date.getFullYear()}年节气数据`;
+	let currentTerm = '小寒';
+	for (const term of yearTerms) if (date >= term.date) currentTerm = term.name; else break;
+	return currentTerm;
+}
+
+function getSolarYear(date) {
+	const yearTerms = SOLAR_TERMS_PRECISE[date.getFullYear()];
+	if (!yearTerms) throw new Error(`请更新${date.getFullYear()}年节气数据以计算八字`);
+	const lichun = yearTerms.find(term => term.name === '立春');
+	if (!lichun) throw new Error(`未找到${date.getFullYear()}年立春节气数据`);
+	return date < lichun.date ? date.getFullYear() - 1 : date.getFullYear();
+}
+
+function getSolarMonth(date) {
+	const yearTerms = SOLAR_TERMS_PRECISE[date.getFullYear()];
+	if (!yearTerms) throw new Error(`请更新${date.getFullYear()}年节气数据以计算八字`);
+	const termToMonth = {'立春': 1, '惊蛰': 2, '清明': 3, '立夏': 4, '芒种': 5, '小暑': 6, '立秋': 7, '白露': 8, '寒露': 9, '立冬': 10, '大雪': 11, '小寒': 12};
+	let currentMonth = 12;
+	for (const term of yearTerms) if (termToMonth[term.name] && date >= term.date) currentMonth = termToMonth[term.name];
+	if (currentMonth === 12) {
+		const prevYearTerms = SOLAR_TERMS_PRECISE[date.getFullYear() - 1];
+		if (prevYearTerms) for (const term of prevYearTerms) if (termToMonth[term.name] && date >= term.date) currentMonth = termToMonth[term.name];
+	}
+	return currentMonth;
+}
+
+function getSolarMonthBranch(date) {
+	const monthBranches = ['', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '子', '丑'];
+	return monthBranches[getSolarMonth(date)] || '寅';
+}
+
+async function getWeather(loc) {
 	const req = new Request('http://wttr.in/' + loc + '?format=j1&lang=zh');
 	req.allowInsecureRequest = true;
-	const res = await req.loadJSON() || null, CC = res.current_condition[0] || null, W = res.weather[0] || null, cv = CC['lang_zh'][0].value || '', n = Math.ceil((CD.getHours() + 1) / 3), fv = n < 8 ? W.hourly[n]['lang_zh'][0].value || '' : res.weather[1].hourly[0]['lang_zh'][0].value || '', t = +CC.temp_C, l = +W.mintempC, h = +W.maxtempC, ll = t < l ? t : l, hh = t > h ? t : h;
+	const res = await req.loadJSON(), CC = res.current_condition[0], W = res.weather[0], cv = CC['lang_zh'][0].value, n = Math.ceil((CD.getHours() + 1) / 3), fv = n < 8 ? W.hourly[n]['lang_zh'][0].value : res.weather[1].hourly[0]['lang_zh'][0].value, t = +CC.temp_C, l = +W.mintempC, h = +W.maxtempC, ll = t < l ? t : l, hh = t > h ? t : h;
+	const rainsnow = x => x.includes('雪') ? (size && size < 4 ? ' · 3小时内或有❄️' : '❄️') : x.includes('雨') ? (size && size < 4 ? ' · 3小时内或有🌧️' : '🌧️') : '';
 	return size && size < 4 ? `${cv} · ${t}°  (低${ll}° / 高${hh}°${rainsnow(fv)})` : `${cv} ${t}° (${ll}/${hh}${rainsnow(fv)})`;
-}
-function rainsnow (x) {
-	if (x.includes('雪')) {return size && size < 4 ? ' · 3小时内或有❄️' : '❄️';}
-	else if (x.includes('雨')) {return size && size < 4 ? ' · 3小时内或有🌧️' : '🌧️';}
-	else {return '';}
-}
-async function procCal () {
-	const ED = new Date(), max = size > 3 ? 1 : size ? 6 : 4, xday = size > 1 && size < 4 ? '还有' : '', tomo = size > 1 && size < 4 ? '就是明天' : '明天', today = size > 1 && size < 4 ? '就是今天' : '今天';
-	ED.setDate(ED.getDate() + 90);
-	const Ev = [], E = await CalendarEvent.between(CD, ED, []);
-	for (let o of E) {
-		if (!o.title.startsWith('Canceled:')) {
-			const t = new Date(o.startDate).getTime(), diff = Math.ceil((t - (t - tz * 60000) % 86400000 - CD.getTime()) / 86400000);
-			Ev.push(o.title + ' · ' + (diff > 1 ? xday + diff + '天' : diff ? tomo : today));
-			if (Ev.length == max) {break;}
-		}
-	}
-	return Ev;
-}
-function procEvents (E) {
-	const max = size > 3 ? 1 : size ? 6 : 4, xday = size > 1 && size < 4 ? '还有' : '', tomo = size > 1 && size < 4 ? '就是明天' : '明天', today = size > 1 && size < 4 ? '就是今天' : '今天', Ev = [];
-	E.sort((a, b) => new Date(a[1]).getTime() - new Date(b[1]).getTime());
-	for (let o of E) {
-		const diff = Math.ceil((new Date(o[1]).getTime() + tz * 60000 - CD.getTime()) / 86400000);
-		if (diff > -1) {
-			Ev.push(o[0] + ' · ' + (diff > 1 ? xday + diff + '天' : diff ? tomo : today));
-			if (Ev.length == max) {break;}
-		}
-	}
-	return Ev;
-}
-function format (x, n = 1) {
-	x.layoutVertically();
-	x.spacing = 4;
-	x.size = new Size(size == 1 && n > 3 ? 150 : 0, 0);
-}
-async function getFunds (Fc) {
-	const max = size > 3 ? 1 : size ? 6 : 4;
-	let Fu = [];
-	try {
-		const req = new Request('https://api.doctorxiong.club/v1/fund?code=' + Fc.replace(/x20/g, '')), res = await req.loadJSON() || {}, F = res.data || [], l = F.length;
-		if (l > max) {F.length = max;}
-		for (let o of F) {
-			const g = +o.expectGrowth;
-			Fu.push([(size < 4 && (size > 1  || l < 4 && size) ? o.name : o.code) + ' · ' + o.expectWorth + (size && size < 4 ? ' (' + (g > 0 ? '+' : '') + g + '%)' : ''), g > 0 ? 1 : g < 0 ? 2 : 0]);
-		}
-	} catch (e) {Fu = [['暂时与交易所失去了联系', 0]];}
-	return Fu;
-}
-async function getStocks (Fc) {
-	const max = size > 3 ? 1 : size ? 6 : 4;
-	let St = [];
-	try {
-		const req = new Request('https://qt.gtimg.cn/q=' + procStocks(Fc)), res = await req.loadString() || '';
-		if (res == 'v_pv_none_match="1";') {St = [['无效的股票代码', 0]];}
-		else {
-			let S = res.match(/="[^"]+";/g).map(x => x.split('~'));
-			if (S.length > max) {S.length = max;}
-			for (let o of S) {
-				const g = +o[5];
-				St.push([(size && size < 4 ? o[1] : o[1].substr(0, 2)) + ' ' + o[3] + ' (' + (g > 0 ? '+' : '') + g + '%)', g > 0 ? 1 : g < 0 ? 2 : 0]);
-			}
-		}
-	} catch (e) {St = [['暂时与交易所失去了联系', 0]];}
-	return St;
-}
-function procStocks(x) {return x.split(/[, ]+/).map(s => /(60[0135]|688|z000)\d{3}/.test(s) ? 's_sh' + s.replace(/\D/g, '') : /(00[0-3]|30[01]|z399)\d{3}/.test(s) ? 's_sz' + s.replace(/\D/g, '') : /(4[023]0|8[2378]\d)\d{3}/.test(s) ? 's_bj' + s.replace(/\D/g, '') : '').join(',');}
-async function getMotto () {
-	const req = new Request('https://v1.hitokoto.cn/?encode=json'), res = await req.loadJSON() || null;
-	return `“${res.hitokoto}” -- ${res.from}`;
 }
