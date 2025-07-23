@@ -20,6 +20,22 @@ const WUXING_COLORS = {'木': '#4CAF50', '火': '#F44336', '土': '#8D6E63', '�
 const STEM_WUXING = ['木', '木', '火', '火', '土', '土', '金', '金', '水', '水'];
 const BRANCH_WUXING = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水'];
 
+// 地支藏干
+const HIDDEN_STEMS = {
+	'子': ['癸'],
+	'丑': ['己', '癸', '辛'],
+	'寅': ['甲', '丙', '戊'],
+	'卯': ['乙'],
+	'辰': ['戊', '乙', '癸'],
+	'巳': ['丙', '庚', '戊'],
+	'午': ['丁', '己'],
+	'未': ['己', '丁', '乙'],
+	'申': ['庚', '壬', '戊'],
+	'酉': ['辛'],
+	'戌': ['戊', '辛', '丁'],
+	'亥': ['壬', '甲']
+};
+
 // 初始化
 const CD = new Date(), wd = CD.getDay(), dm = CD.getHours() * 100 + CD.getMinutes(), ly = CD.getFullYear() % 4 ? 0 : 1, D = getD(), ST = getST(), size = getSize(), CS = [{b: '#1d1d1d', d: '#fff', w: '#fff59d', e: '#b3e5fc', f: ['#b3e5fc', '#ffccbc', '#c8e6c9'], m: '#fff', z: '#ffd54f'}, {b: '#f9f9f9', d: '#1d1d1d', w: '#353535', e: '#4778a9', f: ['#4778a9', '#ff5722', '#4caf50'], m: '#424242', z: '#ff6f00'}];
 CS.push(dm > ST[0] - 1 && dm < ST[1] ? CS[1] : CS[0]);
@@ -72,31 +88,56 @@ async function createWidget() {
 		if (dates[4]) {
 			const baziStack = mainStack.addStack();
 			baziStack.layoutHorizontally();
-			baziStack.spacing = 10;
+			baziStack.spacing = 8;
 			
 			['year', 'month', 'day', 'hour'].forEach((pillar, i) => {
 				const pillarStack = baziStack.addStack();
 				pillarStack.layoutVertically();
-				pillarStack.spacing = 3;
+				pillarStack.spacing = 2;
+				pillarStack.size = new Size(36, -1);
+				pillarStack.centerAlignContent();
 				
 				const p = dates[4].pillars[pillar];
 				
-				const stemText = pillarStack.addText(p.stem);
-				stemText.font = Font.boldSystemFont(20);
-				stemText.textColor = new Color(p.stemColor);
-				stemText.centerAlignText();
-				
-				const branchText = pillarStack.addText(p.branch);
-				branchText.font = Font.boldSystemFont(20);
-				branchText.textColor = new Color(p.branchColor);
-				branchText.centerAlignText();
-				
+				// 标签在上（居中）
 				const labelStack = pillarStack.addStack();
-				labelStack.layoutHorizontally();
-				labelStack.addSpacer(5);
+				labelStack.size = new Size(36, -1);
+				labelStack.addSpacer();
 				const labelText = labelStack.addText(['年', '月', '日', '时'][i]);
 				labelText.font = Font.systemFont(10);
 				labelText.textColor = new Color(CS[cs].m, 0.6);
+				labelStack.addSpacer();
+				
+				// 天干
+				const stemStack = pillarStack.addStack();
+				stemStack.size = new Size(36, -1);
+				stemStack.addSpacer();
+				const stemText = stemStack.addText(p.stem);
+				stemText.font = Font.boldSystemFont(20);
+				stemText.textColor = new Color(p.stemColor);
+				stemStack.addSpacer();
+				
+				// 地支
+				const branchStack = pillarStack.addStack();
+				branchStack.size = new Size(36, -1);
+				branchStack.addSpacer();
+				const branchText = branchStack.addText(p.branch);
+				branchText.font = Font.boldSystemFont(20);
+				branchText.textColor = new Color(p.branchColor);
+				branchStack.addSpacer();
+				
+				// 藏干（竖排）
+				const hiddenStems = HIDDEN_STEMS[p.branch] || [];
+				hiddenStems.forEach((stem, idx) => {
+					const hiddenStack = pillarStack.addStack();
+					hiddenStack.size = new Size(36, -1);
+					hiddenStack.addSpacer();
+					const hiddenText = hiddenStack.addText(stem);
+					hiddenText.font = Font.systemFont(10);
+					const stemIndex = HEAVENLY_STEMS.indexOf(stem);
+					hiddenText.textColor = new Color(WUXING_COLORS[STEM_WUXING[stemIndex]], 0.7);
+					hiddenStack.addSpacer();
+				});
 			});
 		}
 	} else {
