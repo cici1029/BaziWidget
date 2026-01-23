@@ -263,13 +263,13 @@ function getSolarMonth(date) {
 	const yearTerms = SOLAR_TERMS_PRECISE[date.getFullYear()];
 	if (!yearTerms) throw new Error(`请更新${date.getFullYear()}年节气数据以计算八字`);
 	const termToMonth = {'立春': 1, '惊蛰': 2, '清明': 3, '立夏': 4, '芒种': 5, '小暑': 6, '立秋': 7, '白露': 8, '寒露': 9, '立冬': 10, '大雪': 11, '小寒': 12};
-	let currentMonth = 12;
+	let currentMonth = null;
 	for (const term of yearTerms) if (termToMonth[term.name] && date >= term.date) currentMonth = termToMonth[term.name];
-	if (currentMonth === 12) {
+	if (currentMonth === null) {
 		const prevYearTerms = SOLAR_TERMS_PRECISE[date.getFullYear() - 1];
 		if (prevYearTerms) for (const term of prevYearTerms) if (termToMonth[term.name] && date >= term.date) currentMonth = termToMonth[term.name];
 	}
-	return currentMonth;
+	return currentMonth || 12;
 }
 
 function getSolarMonthBranch(date) {
